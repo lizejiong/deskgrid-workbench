@@ -1,0 +1,78 @@
+.tasks { min-height: 395px; container-type: inline-size; }
+.count { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.capture { display: flex; align-items: stretch; gap: 7px; margin-bottom: 8px; }
+.capture input { flex: 1; }
+.capture button { flex-shrink: 0; }
+
+.items { list-style: none; padding: 0; }
+.row {
+  min-height: 49px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.row:last-child { border-bottom: 0; }
+.check {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  padding-block: 7px;
+  cursor: pointer;
+}
+.check input {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.check span { overflow-wrap: anywhere; }
+.row[data-completed='true'] .check span { color: var(--muted); text-decoration: line-through; }
+.actions { display: flex; gap: 1px; }
+.actions button { width: 30px; min-height: 31px; }
+.actions button:last-child:hover { background: var(--danger-soft); color: var(--danger); }
+
+.empty { min-height: 156px; display: grid; align-content: center; justify-items: center; gap: 9px; color: var(--muted); }
+.empty > span {
+  display: grid;
+  place-items: center;
+  width: 41px;
+  height: 41px;
+  border-radius: 13px;
+  background: var(--quiet);
+  color: var(--accent-text);
+}
+.completed { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; }
+.completed summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  width: fit-content;
+  padding: 4px 3px;
+  border-radius: 5px;
+  list-style: none;
+  cursor: pointer;
+}
+.completed summary::-webkit-details-marker { display: none; }
+.completed:not([open]) summary svg { transform: rotate(-90deg); }
+.completed summary:hover { color: var(--ink); }
+.editor { width: 100%; padding: 5px 0; }
+.editorControls { display: flex; align-items: center; gap: 4px; }
+.editorControls input { flex: 1; }
+.editorControls button:first-of-type { color: var(--accent-text); background: var(--accent-soft); }
+
+@container (max-width: 290px) {
+  .capture button span { display: none; }
+  .capture button { padding-inline: 9px; }
+}
+
+@media (max-width: 690px) {
+  .tasks { min-height: 285px; }
+}

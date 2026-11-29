@@ -1,0 +1,21 @@
+appId: com.deskgrid.workbench
+productName: 桌格
+electronDist: node_modules/electron/dist
+files:
+  - out/**/*
+  - package.json
+extraResources:
+  - from: resources
+    to: deskgrid
+    filter:
+      - '*.ico'
+win:
+  target: nsis
+  executableName: DeskGrid
+  icon: resources/icon.ico
+  artifactName: deskgrid-${version}-${arch}-setup.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createStartMenuShortcut: true
