@@ -86,7 +86,11 @@ export type ModelCommand =
   | { type: 'control-timer'; operation: TimerOperation; revision: number }
   | { type: 'retry-storage' }
 
-export type Command = ModelCommand | { type: 'show-float'; visible: boolean }
+export type Command =
+  | ModelCommand
+  | { type: 'show-float'; visible: boolean }
+  | { type: 'check-update' }
+  | { type: 'install-update' }
 
 export type ActionResult =
   | { ok: true }
@@ -113,10 +117,23 @@ export interface ModelView {
   pendingSave: boolean
 }
 
+export type UpdateState =
+  | { status: 'unavailable' | 'idle' | 'checking' | 'current' }
+  | { status: 'downloading'; version: string; percent: number }
+  | { status: 'ready'; version: string; installFailed?: true }
+  | { status: 'installing'; version: string }
+  | { status: 'failed'; message: string }
+
+export interface UpdateView {
+  currentVersion: string
+  state: UpdateState
+}
+
 export interface AppSnapshot extends ModelView {
   sequence: number
   floatVisible: boolean
   theme: 'light' | 'dark'
+  update: UpdateView
 }
 
 export interface DeskGridBridge {
@@ -165,6 +182,8 @@ export function isCommand(value: unknown): value is Command {
       return hasRevision && ['start', 'pause', 'resume', 'reset'].some((item) => item === value.operation)
     case 'retry-storage': return true
     case 'show-float': return typeof value.visible === 'boolean'
+    case 'check-update':
+    case 'install-update': return true
     default: return false
   }
 }

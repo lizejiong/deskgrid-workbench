@@ -15,6 +15,7 @@ import {
   Tray,
   type IpcMainInvokeEvent
 } from 'electron'
+import { autoUpdater } from 'electron-updater'
 import {
   channels,
   isCommand,
@@ -25,6 +26,7 @@ import {
   type Point
 } from '../shared/model'
 import { JsonStorage } from './storage'
+import { createUpdates } from './updates'
 import { Workbench } from './workbench'
 
 const appName = '桌格'
@@ -110,12 +112,22 @@ function startWorkbench(): void {
   const notifications = new Set<Notification>()
   const store = new JsonStorage(join(app.getPath('userData'), 'workbench.json'))
   const workbench = new Workbench(store, notifyStageEnded)
+  const updates = createUpdates(
+    app.isPackaged && process.platform === 'win32' ? autoUpdater : null,
+    app.getVersion(),
+    publish
+  )
+
+  function isClosing(): boolean {
+    return closing || updates.installing
+  }
 
   function snapshot(): AppSnapshot {
     return {
       ...workbench.view(),
       floatVisible,
       theme: nativeTheme.shouldUseDarkColors ? 'dark' : 'light',
+      update: updates.view(),
       sequence: ++sequence
     }
   }
@@ -130,7 +142,7 @@ function startWorkbench(): void {
   }
 
   function notifyStageEnded(phase: Phase, next: Phase): void {
-    if (closing || !Notification.isSupported()) return
+    if (isClosing() || !Notification.isSupported()) return
     const notice = new Notification({
       title: appName + ' · ' + phaseLabels[phase] + '结束',
       body: phaseLabels[next] + '已就绪',
@@ -166,7 +178,7 @@ function startWorkbench(): void {
     main = window
     window.once('ready-to-show', () => window.show())
     window.on('close', (event) => {
-      if (closing) return
+      if (isClosing()) return
       event.preventDefault()
       window.hide()
     })
@@ -235,7 +247,7 @@ function startWorkbench(): void {
       }, 180)
     })
     window.on('close', (event) => {
-      if (closing) return
+      if (isClosing()) return
       event.preventDefault()
       setFloatVisible(false)
     })
@@ -291,6 +303,12 @@ function startWorkbench(): void {
       (event.sender === main?.webContents || event.sender === floating?.webContents))
   }
 
+  function saveBeforeQuit(): boolean {
+    clearTimeout(moveSave)
+    keepFloatingInWorkArea()
+    return workbench.prepareQuit()
+  }
+
   ipcMain.handle(channels.snapshot, (event) => {
     if (!validSender(event)) throw new Error('Unknown DeskGrid window')
     workbench.tick()
@@ -300,6 +318,7 @@ function startWorkbench(): void {
     if (!validSender(event) || !isCommand(command)) {
       return { ok: false, message: '无法处理此操作。' }
     }
+    if (isClosing()) return { ok: false, message: '桌格正在退出。' }
     if (event.sender === floating?.webContents && command.type !== 'retry-storage' &&
         command.type !== 'show-float' && command.type !== 'control-timer') {
       return { ok: false, message: '请在工作台完成此操作。' }
@@ -307,6 +326,15 @@ function startWorkbench(): void {
     if (command.type === 'show-float') {
       setFloatVisible(command.visible)
       return { ok: true }
+    }
+    if (command.type === 'check-update') {
+      void updates.check()
+      return { ok: true }
+    }
+    if (command.type === 'install-update') {
+      const result = updates.install(saveBeforeQuit)
+      if (!result.ok) publish()
+      return result
     }
     const result = workbench.execute(command)
     publish()
@@ -345,10 +373,8 @@ function startWorkbench(): void {
   app.on('activate', showMain)
   app.on('window-all-closed', () => {})
   app.on('before-quit', (event) => {
-    if (closing) return
-    clearTimeout(moveSave)
-    keepFloatingInWorkArea()
-    if (workbench.prepareQuit()) {
+    if (isClosing()) return
+    if (saveBeforeQuit()) {
       closing = true
       return
     }
@@ -376,4 +402,5 @@ function startWorkbench(): void {
     tray?.destroy()
     tray = null
   })
+  void updates.check()
 }

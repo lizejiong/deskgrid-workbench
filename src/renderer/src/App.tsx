@@ -38,6 +38,8 @@ function MainWindow({ state, run, feedback }: { state: AppSnapshot; run: RunActi
   const [page, setPage] = useState<Page>('overview')
   const canRead = state.storageProblem !== 'read'
   const canLink = state.timer.status === 'ready' && state.timer.phase === 'focus'
+  const updateReady = state.update.state.status === 'ready'
+  const settingsLabel = updateReady ? '设置，有更新可安装' : '设置'
 
   function linkTask(taskId: string) {
     void run({ type: 'link-task', taskId, revision: state.timer.revision }, () => {
@@ -55,12 +57,13 @@ function MainWindow({ state, run, feedback }: { state: AppSnapshot; run: RunActi
         <button
           className={'iconButton ' + styles.settingsButton}
           type="button"
-          aria-label="设置"
-          title="设置"
+          aria-label={settingsLabel}
+          title={settingsLabel}
           aria-current={page === 'settings' ? 'page' : undefined}
           onClick={() => setPage(page === 'settings' ? 'overview' : 'settings')}
         >
           <Settings size={18} aria-hidden="true" />
+          {updateReady && <span className={styles.updateDot} aria-hidden="true" />}
         </button>
       </header>
 
@@ -113,7 +116,7 @@ function MainWindow({ state, run, feedback }: { state: AppSnapshot; run: RunActi
               {(page === 'overview' || page === 'timer') && (
                 <TimerPanel key="timer" state={state} run={run} />
               )}
-              {page === 'settings' && <SettingsPanel durations={state.durations} run={run} />}
+              {page === 'settings' && <SettingsPanel durations={state.durations} update={state.update} run={run} />}
             </div>
           )}
         </main>

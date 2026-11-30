@@ -34,10 +34,19 @@
 .mark::before { top: 6px; left: 6px; width: 10px; height: 10px; }
 .mark::after { top: 15px; left: 15px; width: 8px; height: 8px; opacity: .86; }
 .titlebar .settingsButton {
+  position: relative;
   border: 1px solid var(--line);
   -webkit-app-region: no-drag;
 }
 .settingsButton[aria-current='page'] { background: var(--accent-soft); color: var(--accent-text); }
+.updateDot {
+  position: absolute;
+  inset: 4px 4px auto auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
 
 .workspace { min-height: 0; display: grid; grid-template-columns: 165px minmax(0, 1fr); }
 .navigation {

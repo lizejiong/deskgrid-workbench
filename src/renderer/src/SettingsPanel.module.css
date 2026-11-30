@@ -1,7 +1,22 @@
-.settings { max-width: 530px; margin-inline: auto; }
+.settings { display: grid; gap: 14px; max-width: 530px; margin-inline: auto; }
 .form { display: grid; gap: 16px; }
 .field { display: grid; grid-template-columns: 1fr minmax(65px, 100px) auto; align-items: center; gap: 9px; }
 .field > span { color: var(--muted); }
 .field input { width: 100%; font-variant-numeric: tabular-nums; }
 .actions { display: flex; gap: 12px; align-items: center; padding-top: 4px; }
 .actions span { color: var(--accent-text); font-size: 13px; }
+.updateHeading { margin-bottom: 8px; }
+.updateHeading h2 { font-size: 17px; font-weight: 650; }
+.updateHeading span, .updateRow p, .download span { color: var(--muted); font-size: 13px; }
+.updateRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.download { display: flex; align-items: center; gap: 10px; margin-top: 9px; }
+.download progress { flex: 1; height: 8px; accent-color: var(--accent); }
+.download span { min-width: 4ch; text-align: end; font-variant-numeric: tabular-nums; }
+
+@media (max-height: 560px) {
+  .settings { gap: 10px; }
+  .settings :global(.panel) { padding-block: 12px; }
+  .settings :global(.panelHeading) { min-height: 28px; margin-bottom: 8px; }
+  .form { gap: 10px; }
+  .download { margin-top: 6px; }
+}

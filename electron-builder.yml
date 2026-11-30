@@ -14,6 +14,10 @@ win:
   executableName: DeskGrid
   icon: resources/icon.ico
   artifactName: deskgrid-${version}-${arch}-setup.${ext}
+publish:
+  provider: github
+  owner: lizejiong
+  repo: deskgrid-workbench
 nsis:
   oneClick: false
   perMachine: false
